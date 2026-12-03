@@ -46,7 +46,7 @@ services:
       # Exact origins allowed to submit website enquiries and make owner writes.
       # Update if the public website's domain changes.
       - key: AUDIT_ALLOWED_ORIGINS
-        value: "https://revoltz-agency.github.io,https://revoltz-agencyos.onrender.com"
+        value: "https://revoltz-agency.github.io,https://revoltz-agencyos.onrender.com,https://revoltz-ai.github.io,https://revoltz.cc,https://www.revoltz.cc,https://revoltz-site.onrender.com"
 
       # Enable the public enquiry form. Requests still fail closed unless the
       # database and owner credential above are configured.
