@@ -79,10 +79,19 @@ app.use((req, res, next) => {
 // Narrow CORS support for the public marketing site's enquiry form. The
 // same exact-origin allowlist also protects state-changing Audit Inbox routes.
 // No cookies or credentials are allowed for public intake.
-const auditAllowedOrigins = () => String(process.env.AUDIT_ALLOWED_ORIGINS || '')
-  .split(',')
-  .map((value) => value.trim())
-  .filter(Boolean);
+const DEFAULT_AUDIT_ALLOWED_ORIGINS = [
+  // Public Revoltz site origins that submit the enquiry form.
+  'https://revoltz-ai.github.io',
+  'https://revoltz.cc',
+  'https://www.revoltz.cc',
+  'https://revoltz-site.onrender.com',
+  // Keep the deployed API origin accepted for existing same-origin callers.
+  'https://revoltz-agencyos.onrender.com',
+];
+const auditAllowedOrigins = () => [...new Set([
+  ...DEFAULT_AUDIT_ALLOWED_ORIGINS,
+  ...String(process.env.AUDIT_ALLOWED_ORIGINS || '').split(','),
+].map((value) => value.trim()).filter(Boolean))];
 
 app.use('/api/audit/requests', (req, res, next) => {
   const origin = String(req.headers.origin || '').trim();
