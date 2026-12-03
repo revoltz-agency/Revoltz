@@ -1,11 +1,11 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import App from './App.jsx';
-import WorkspaceAuthGate from './components/WorkspaceAuthGate.jsx';
+import RevoltzSite from './site/RevoltzSite.jsx';
+const WorkspaceAuthGate = React.lazy(async () => { await import('./styles.css'); return import('./components/WorkspaceAuthGate.jsx'); });
 import { isAppPath, useRouterPath } from './lib/router.js';
-import './styles.css';
+
 // Loaded last so the REVOLTZ AI site styles win over the workspace defaults.
-import './site/site.css';
+
 
 class StartupErrorBoundary extends React.Component {
   constructor(props) {
@@ -41,7 +41,7 @@ class StartupErrorBoundary extends React.Component {
 
 function Root() {
   const path = useRouterPath();
-  return isAppPath(path) ? <WorkspaceAuthGate /> : <App />;
+  return isAppPath(path) ? <React.Suspense fallback={<p>Loading workspace…</p>}><WorkspaceAuthGate /></React.Suspense> : <RevoltzSite />;
 }
 
 createRoot(document.getElementById('root')).render(
