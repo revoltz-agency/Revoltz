@@ -860,13 +860,16 @@ app.post('/api/audit/requests', async (req, res) => {
     });
   }
   if (!auditInboxConfigured()) return auditNotConfigured(res);
-  if (!passesOriginCheck(req)) return res.status(403).json({ error: 'Origin not allowed.' });
+  if (!originAllowed(req, auditAllowedOrigins(), { allowMissing: false })) return res.status(403).json({ error: 'Origin not allowed.' });
 
   const rate = auditIntakeLimiter.check(`intake:${clientKey(req)}`);
   if (!rate.allowed) {
     res.setHeader('Retry-After', String(rate.retryAfterSeconds));
     return res.status(429).json({ error: 'Too many audit requests from this address. Try again later.' });
   }
+
+  const companyWebsite = req.body?.company_website;
+  if (typeof companyWebsite === 'string' && companyWebsite.trim()) return res.status(202).json({ received: true });
 
   const { valid, errors, values } = validateAuditRequest(req.body || {});
   if (!valid) return res.status(400).json({ error: 'Please correct the highlighted fields.', fields: errors });
